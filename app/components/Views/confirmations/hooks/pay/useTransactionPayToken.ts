@@ -7,6 +7,7 @@ import { selectTransactionPaymentTokenByTransactionId } from '../../../../../sel
 import { Hex } from '@metamask/utils';
 import { noop } from 'lodash';
 import EngineService from '../../../../../core/EngineService';
+import { getNativeTokenAddress } from '../../utils/asset';
 
 export function useTransactionPayToken() {
   const { id: transactionId } = useTransactionMetadataRequest() || { id: '' };
@@ -14,6 +15,9 @@ export function useTransactionPayToken() {
   const payToken = useSelector((state: RootState) =>
     selectTransactionPaymentTokenByTransactionId(state, transactionId),
   );
+
+  const isNative =
+    payToken && payToken?.address === getNativeTokenAddress(payToken?.chainId);
 
   const setPayToken = useCallback(
     (newPayToken: { address: Hex; chainId: Hex }) => {
@@ -44,6 +48,7 @@ export function useTransactionPayToken() {
   );
 
   return {
+    isNative,
     payToken,
     setPayToken,
   };
