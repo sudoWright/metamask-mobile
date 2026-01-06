@@ -7,10 +7,10 @@ import { Skeleton } from '../../../../../../component-library/components/Skeleto
 import { useSelector } from 'react-redux';
 import { selectCurrentCurrency } from '../../../../../../selectors/currencyRateController';
 import Text from '../../../../../../component-library/components/Texts/Text';
-import { RootState } from '../../../../../../reducers';
-import { selectTransactionPayIsMaxAmountByTransactionId } from '../../../../../../selectors/transactionPayController';
-import { useTransactionMetadataRequest } from '../../../hooks/transactions/useTransactionMetadataRequest';
-import { useIsTransactionPayLoading } from '../../../hooks/pay/useTransactionPayData';
+import {
+  useIsTransactionPayLoading,
+  useTransactionPayIsMaxAmount,
+} from '../../../hooks/pay/useTransactionPayData';
 
 export interface CustomAmountProps {
   amountFiat: string;
@@ -31,12 +31,8 @@ export const CustomAmount: React.FC<CustomAmountProps> = React.memo((props) => {
     onPress,
   } = props;
 
-  const { id: transactionId } = useTransactionMetadataRequest() ?? { id: '' };
-  const isMaxAmount = useSelector((state: RootState) =>
-    selectTransactionPayIsMaxAmountByTransactionId(state, transactionId),
-  );
+  const isMaxAmount = useTransactionPayIsMaxAmount();
   const isQuotesLoading = useIsTransactionPayLoading();
-
   const selectedCurrency = useSelector(selectCurrentCurrency);
   const currency = currencyProp ?? selectedCurrency;
   const fiatSymbol = getCurrencySymbol(currency);

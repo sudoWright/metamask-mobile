@@ -11,13 +11,13 @@ import { useUpdateTokenAmount } from './useUpdateTokenAmount';
 import { getTokenAddress } from '../../utils/transaction-pay';
 import { useParams } from '../../../../../util/navigation/navUtils';
 import { debounce } from 'lodash';
-import { useSelector } from 'react-redux';
 import { hasTransactionType } from '../../utils/transaction';
 import { usePredictBalance } from '../../../../UI/Predict/hooks/usePredictBalance';
-import { useTransactionPayTotals } from '../pay/useTransactionPayData';
+import {
+  useTransactionPayIsMaxAmount,
+  useTransactionPayTotals,
+} from '../pay/useTransactionPayData';
 import Engine from '../../../../../core/Engine';
-import { RootState } from '../../../../../reducers';
-import { selectTransactionPayIsMaxAmountByTransactionId } from '../../../../../selectors/transactionPayController';
 
 export const MAX_LENGTH = 28;
 const DEBOUNCE_DELAY = 500;
@@ -42,10 +42,7 @@ export function useTransactionCustomAmount({
   const transactionMeta = useTransactionMetadataRequest() as TransactionMeta;
   const { chainId, id: transactionId } = transactionMeta;
 
-  const isMaxAmount = useSelector((state: RootState) =>
-    selectTransactionPayIsMaxAmountByTransactionId(state, transactionId),
-  );
-
+  const isMaxAmount = useTransactionPayIsMaxAmount();
   const tokenAddress = getTokenAddress(transactionMeta);
   const tokenFiatRate = useTokenFiatRate(tokenAddress, chainId, currency) ?? 1;
   const balanceUsd = useTokenBalance(tokenFiatRate);
