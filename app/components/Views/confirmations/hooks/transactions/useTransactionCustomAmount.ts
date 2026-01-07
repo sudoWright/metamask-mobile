@@ -26,10 +26,11 @@ export function useTransactionCustomAmount({
   currency,
 }: { currency?: string } = {}) {
   const { amount: defaultAmount } = useParams<{ amount?: string }>();
-  const [amountFiatState, setAmountFiatState] = useState(defaultAmount ?? '0');
+  const [amountFiatState, setAmountFiat] = useState(defaultAmount ?? '0');
   const [isInputChanged, setInputChanged] = useState(false);
   const [hasInput, setHasInput] = useState(false);
   const [amountHumanDebounced, setAmountHumanDebounced] = useState('0');
+  const totals = useTransactionPayTotals();
 
   const debounceSetAmountDelayed = useMemo(
     () =>
@@ -46,30 +47,21 @@ export function useTransactionCustomAmount({
   const tokenAddress = getTokenAddress(transactionMeta);
   const tokenFiatRate = useTokenFiatRate(tokenAddress, chainId, currency) ?? 1;
   const balanceUsd = useTokenBalance(tokenFiatRate);
-  const totals = useTransactionPayTotals();
 
   const { updateTokenAmount: updateTokenAmountCallback } =
     useUpdateTokenAmount();
 
   const amountFiat = useMemo(() => {
-    const sourceAmountUsd = totals?.sourceAmount.usd;
-    const providerFeeUsd = totals?.fees.provider.usd;
+    const targetAmountUsd = totals?.targetAmount.usd;
 
-    if (
-      isMaxAmount &&
-      sourceAmountUsd &&
-      providerFeeUsd &&
-      providerFeeUsd !== '0' &&
-      sourceAmountUsd !== '0'
-    ) {
-      return new BigNumber(sourceAmountUsd)
-        .minus(new BigNumber(providerFeeUsd))
+    if (isMaxAmount && targetAmountUsd && targetAmountUsd !== '0') {
+      return new BigNumber(targetAmountUsd)
         .decimalPlaces(2, BigNumber.ROUND_HALF_UP)
         .toString(10);
     }
 
     return amountFiatState;
-  }, [isMaxAmount, amountFiatState, totals]);
+  }, [amountFiatState, isMaxAmount, totals?.targetAmount.usd]);
 
   const amountHuman = useMemo(
     () =>
@@ -95,7 +87,7 @@ export function useTransactionCustomAmount({
     (value: boolean) => {
       const { TransactionPayController } = Engine.context;
 
-      TransactionPayController.setIsMax(transactionId, value);
+      TransactionPayController.setIsMaxAmount(transactionId, value);
     },
     [transactionId],
   );
@@ -116,7 +108,7 @@ export function useTransactionCustomAmount({
         setIsMax(false);
       }
 
-      setAmountFiatState(newAmount);
+      setAmountFiat(newAmount);
     },
     [isMaxAmount, setIsMax],
   );
@@ -139,7 +131,7 @@ export function useTransactionCustomAmount({
         setIsMax(false);
       }
 
-      setAmountFiatState(newAmount);
+      setAmountFiat(newAmount);
     },
     [balanceUsd, isMaxAmount, setIsMax],
   );
