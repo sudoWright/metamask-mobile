@@ -20,7 +20,7 @@ import {
   cancelBulkLink,
 } from '../../../../store/sagas/rewardsBulkLinkAccountGroups';
 
-export interface UseLinkAllAccountGroupsResult {
+export interface UseBulkLinkStateResult {
   /**
    * Start the bulk link process for all account groups.
    * This runs in the background and survives navigation.
@@ -126,7 +126,7 @@ export interface UseLinkAllAccountGroupsResult {
  * }
  * ```
  */
-export const useLinkAllAccountGroups = (): UseLinkAllAccountGroupsResult => {
+export const useBulkLinkState = (): UseBulkLinkStateResult => {
   const dispatch = useDispatch();
 
   // Select all relevant state
@@ -195,4 +195,4 @@ export const useLinkAllAccountGroups = (): UseLinkAllAccountGroupsResult => {
   };
 };
 
-export default useLinkAllAccountGroups;
+export default useBulkLinkState;
