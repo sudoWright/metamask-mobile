@@ -79,9 +79,13 @@ import { ensureError } from '../utils/predictErrorHandler';
 import { PREDICT_CONSTANTS, PREDICT_ERROR_CODES } from '../constants/errors';
 import { getEvmAccountFromSelectedAccountGroup } from '../utils/accounts';
 import { GEO_BLOCKED_COUNTRIES } from '../constants/geoblock';
-import { MATIC_CONTRACTS } from '../providers/polymarket/constants';
+import {
+  MATIC_CONTRACTS,
+  POLYGON_MAINNET_CHAIN_ID,
+} from '../providers/polymarket/constants';
 import { DEFAULT_FEE_COLLECTION_FLAG } from '../constants/flags';
 import { PredictFeeCollection } from '../types/flags';
+import { shouldUseGasFeeToken } from '../../../../util/transactions/gas-fee-token';
 
 /**
  * State shape for PredictController
@@ -1767,6 +1771,26 @@ export class PredictController extends BaseController<
         state.pendingDeposits[params.providerId][signer.address] = 'pending';
       });
 
+      const polygonChainId = numberToHex(POLYGON_MAINNET_CHAIN_ID);
+      const gasFeeTokenCandidate =
+        chainId.toLowerCase() === polygonChainId.toLowerCase()
+          ? (MATIC_CONTRACTS.collateral as Hex)
+          : undefined;
+
+      const useGasFeeToken = gasFeeTokenCandidate
+        ? await shouldUseGasFeeToken({
+            chainId,
+            from: signer.address as Hex,
+            transactionParamsList: transactions.map((tx) => ({
+              ...tx.params,
+              from: signer.address as Hex,
+            })),
+            networkClientId,
+          })
+        : false;
+
+      const gasFeeToken = useGasFeeToken ? gasFeeTokenCandidate : undefined;
+
       const batchResult = await addTransactionBatch({
         from: signer.address as Hex,
         origin: ORIGIN_METAMASK,
@@ -1776,6 +1800,7 @@ export class PredictController extends BaseController<
         disableUpgrade: true,
         skipInitialGasEstimate: true,
         transactions,
+        ...(gasFeeToken ? { gasFeeToken } : {}),
       });
 
       if (!batchResult?.batchId) {
