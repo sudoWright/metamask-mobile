@@ -484,6 +484,20 @@ describe('PredictController', () => {
       });
     });
 
+    it('throw error when provider entry is undefined', async () => {
+      await withController(async ({ controller }) => {
+        (controller as any).providers.set('broken', undefined as any);
+
+        await expect(
+          controller.getMarkets({
+            providerId: 'broken',
+          }),
+        ).rejects.toThrow('Provider not available');
+
+        expect(controller.state.lastError).toBe('Provider not available');
+      });
+    });
+
     it('handle errors when getting positions', async () => {
       await withController(async ({ controller }) => {
         const errorMessage = 'Positions fetch failed';
@@ -734,6 +748,22 @@ describe('PredictController', () => {
           controller.getPriceHistory({
             marketId: 'market-1',
             providerId: 'nonexistent',
+          }),
+        ).rejects.toThrow('Provider not available');
+
+        expect(controller.state.lastError).toBe('Provider not available');
+        expect(controller.state.lastUpdateTimestamp).toBeGreaterThan(0);
+      });
+    });
+
+    it('throw error when provider entry is undefined', async () => {
+      await withController(async ({ controller }) => {
+        (controller as any).providers.set('broken', undefined as any);
+
+        await expect(
+          controller.getPriceHistory({
+            marketId: 'market-1',
+            providerId: 'broken',
           }),
         ).rejects.toThrow('Provider not available');
 
@@ -2521,6 +2551,20 @@ describe('PredictController', () => {
       });
     });
 
+    it('throws error when provider entry is undefined', async () => {
+      await withController(async ({ controller }) => {
+        (controller as any).providers.set('broken', undefined as any);
+
+        await expect(
+          controller.getActivity({
+            providerId: 'broken',
+          }),
+        ).rejects.toThrow('Provider not available');
+
+        expect(controller.state.lastError).toBe('Provider not available');
+      });
+    });
+
     it('handles error when getActivity throws', async () => {
       await withController(async ({ controller }) => {
         mockPolymarketProvider.getActivity.mockRejectedValue(
@@ -3793,7 +3837,19 @@ describe('PredictController', () => {
         expect(result).toBeDefined();
         expect(result?.updateTransaction).toBeDefined();
 
-        const testTransaction = {
+        const testTransaction: {
+          txParams: {
+            from: string;
+            to: string;
+            data: string;
+            gas?: string;
+            gasLimit?: string;
+          };
+          assetsFiatValues?: {
+            receiving?: string;
+            sending?: string;
+          };
+        } = {
           txParams: {
             from: '0xFrom',
             to: '0xOldTarget',
@@ -3805,6 +3861,9 @@ describe('PredictController', () => {
 
         expect(testTransaction.txParams.data).toBe('0xmodifieddata');
         expect(testTransaction.txParams.to).toBe('0xPredictAddress');
+        expect(testTransaction.assetsFiatValues).toEqual({
+          receiving: '100',
+        });
       });
     });
 

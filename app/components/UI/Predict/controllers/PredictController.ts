@@ -461,9 +461,15 @@ export class PredictController extends BaseController<
       }
 
       const allMarkets = await Promise.all(
-        providerIds.map((id: string) =>
-          this.providers.get(id)?.getMarkets(params),
-        ),
+        providerIds.map((id: string) => {
+          const provider = this.providers.get(id);
+
+          if (!provider) {
+            throw new Error('Provider not available');
+          }
+
+          return provider.getMarkets(params);
+        }),
       );
 
       //TODO: We need to sort the markets after merging them
@@ -637,12 +643,18 @@ export class PredictController extends BaseController<
       }
 
       const histories = await Promise.all(
-        providerIds.map((id: string) =>
-          this.providers.get(id)?.getPriceHistory({
+        providerIds.map((id: string) => {
+          const provider = this.providers.get(id);
+
+          if (!provider) {
+            throw new Error('Provider not available');
+          }
+
+          return provider.getPriceHistory({
             ...params,
             providerId: id,
-          }),
-        ),
+          });
+        }),
       );
 
       const priceHistory = histories.flatMap((history) => history ?? []);
@@ -883,9 +895,15 @@ export class PredictController extends BaseController<
       }
 
       const allActivity = await Promise.all(
-        providerIds.map((id: string) =>
-          this.providers.get(id)?.getActivity({ address: selectedAddress }),
-        ),
+        providerIds.map((id: string) => {
+          const provider = this.providers.get(id);
+
+          if (!provider) {
+            throw new Error('Provider not available');
+          }
+
+          return provider.getActivity({ address: selectedAddress });
+        }),
       );
 
       const activity = allActivity
@@ -1391,6 +1409,7 @@ export class PredictController extends BaseController<
         }
       } catch (_e) {
         // If we can't get real share price, continue without it
+        void _e;
       }
 
       // Track Predict Trade Transaction with succeeded status (fire and forget)
@@ -1992,7 +2011,7 @@ export class PredictController extends BaseController<
           chainId: hexToNumber(chainId),
           status: PredictWithdrawStatus.IDLE,
           providerId: params.providerId,
-          predictAddress: predictAddress as Hex,
+          predictAddress,
           transactionId: '',
           amount: 0,
         };
@@ -2156,6 +2175,10 @@ export class PredictController extends BaseController<
         transaction.txParams.data = callData;
         transaction.txParams.to = this.state.withdrawTransaction
           ?.predictAddress as Hex;
+        transaction.assetsFiatValues = {
+          ...transaction.assetsFiatValues,
+          receiving: String(amount),
+        };
         // Only update gas if estimation succeeded
         if (updatedGas) {
           transaction.txParams.gas = updatedGas;
