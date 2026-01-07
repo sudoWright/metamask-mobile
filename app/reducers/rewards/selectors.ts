@@ -112,3 +112,29 @@ export const selectPointsEvents = (state: RootState) =>
 
 export const selectSeasonShouldInstallNewVersion = (state: RootState) =>
   state.rewards.seasonShouldInstallNewVersion;
+
+// Bulk link selectors
+export const selectBulkLinkState = (state: RootState) => state.rewards.bulkLink;
+
+export const selectBulkLinkIsRunning = (state: RootState) =>
+  state.rewards.bulkLink.isRunning;
+
+export const selectBulkLinkProgress = (state: RootState) => {
+  const { processedGroups, totalGroups } = state.rewards.bulkLink;
+  return totalGroups > 0 ? processedGroups / totalGroups : 0;
+};
+
+export const selectBulkLinkTotalGroups = (state: RootState) =>
+  state.rewards.bulkLink.totalGroups;
+
+export const selectBulkLinkProcessedGroups = (state: RootState) =>
+  state.rewards.bulkLink.processedGroups;
+
+export const selectBulkLinkSuccessfulGroups = (state: RootState) =>
+  state.rewards.bulkLink.successfulGroups;
+
+export const selectBulkLinkFailedGroups = (state: RootState) =>
+  state.rewards.bulkLink.failedGroups;
+
+export const selectBulkLinkCurrentGroupId = (state: RootState) =>
+  state.rewards.bulkLink.currentGroupId;

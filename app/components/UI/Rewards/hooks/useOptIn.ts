@@ -16,17 +16,23 @@ import Engine from '../../../../core/Engine';
 import { useLinkAccountGroup } from './useLinkAccountGroup';
 import { InternalAccount } from '@metamask/keyring-internal-api';
 import { AccountGroupId } from '@metamask/account-api';
+import { startBulkLink } from '../../../../store/sagas/rewardsBulkLinkAccountGroups';
 
 export interface UseOptinResult {
   /**
    * Function to initiate the optin process
+   * @param referralCode - Optional referral code to apply
+   * @param isPrefilled - Whether the referral code was prefilled
+   * @param bulkLink - If true, bulk link all other account groups after opt-in succeeds
    */
   optin: ({
     referralCode,
     isPrefilled,
+    bulkLink,
   }: {
     referralCode?: string;
     isPrefilled?: boolean;
+    bulkLink?: boolean;
   }) => Promise<void>;
 
   /**
@@ -83,9 +89,11 @@ export const useOptin = (): UseOptinResult => {
     async ({
       referralCode,
       isPrefilled,
+      bulkLink,
     }: {
       referralCode?: string;
       isPrefilled?: boolean;
+      bulkLink?: boolean;
     }) => {
       if (!accountGroup?.id) {
         return;
@@ -96,6 +104,7 @@ export const useOptin = (): UseOptinResult => {
         referred,
         referral_code_used: referralCode,
         referral_code_input_type: isPrefilled ? 'prefill' : 'manual',
+        bulk_link: bulkLink,
       };
       trackEvent(
         createEventBuilder(MetaMetricsEvents.REWARDS_OPT_IN_STARTED)
@@ -131,7 +140,9 @@ export const useOptin = (): UseOptinResult => {
         );
 
         if (subscriptionId) {
-          if (accountGroupToLinkAfterOptIn) {
+          if (bulkLink) {
+            dispatch(startBulkLink());
+          } else if (accountGroupToLinkAfterOptIn) {
             try {
               await linkAccountGroup(
                 accountGroupToLinkAfterOptIn as AccountGroupId,

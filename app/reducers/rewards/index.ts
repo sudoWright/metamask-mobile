@@ -16,6 +16,34 @@ export interface AccountOptInBannerInfoStatus {
   hide: boolean;
 }
 
+/**
+ * Tracks a failed account group linking attempt
+ */
+export interface BulkLinkFailedGroup {
+  id: AccountGroupId;
+  error: string;
+}
+
+/**
+ * State for tracking bulk link progress across all account groups
+ */
+export interface BulkLinkState {
+  /** Whether the bulk link process is currently running */
+  isRunning: boolean;
+  /** Total number of account groups to process */
+  totalGroups: number;
+  /** Number of account groups processed so far */
+  processedGroups: number;
+  /** IDs of successfully linked account groups */
+  successfulGroups: AccountGroupId[];
+  /** Account groups that failed to link with error details */
+  failedGroups: BulkLinkFailedGroup[];
+  /** ID of the account group currently being processed */
+  currentGroupId: AccountGroupId | null;
+  /** Timestamp when the bulk link started */
+  startedAt: number | null;
+}
+
 export interface RewardsState {
   activeTab: 'overview' | 'activity' | 'levels';
   seasonStatusLoading: boolean;
@@ -75,6 +103,9 @@ export interface RewardsState {
   unlockedRewards: RewardDto[] | null;
   unlockedRewardLoading: boolean;
   unlockedRewardError: boolean;
+
+  // Bulk link state (for linking all account groups across all wallets)
+  bulkLink: BulkLinkState;
 }
 
 export const initialState: RewardsState = {
@@ -124,6 +155,17 @@ export const initialState: RewardsState = {
   unlockedRewards: null,
   unlockedRewardLoading: false,
   unlockedRewardError: false,
+
+  // Bulk link initial state
+  bulkLink: {
+    isRunning: false,
+    totalGroups: 0,
+    processedGroups: 0,
+    successfulGroups: [],
+    failedGroups: [],
+    currentGroupId: null,
+    startedAt: null,
+  },
 };
 
 interface RehydrateAction extends Action<'persist/REHYDRATE'> {
@@ -369,6 +411,59 @@ const rewardsSlice = createSlice({
     ) => {
       state.pointsEvents = action.payload;
     },
+
+    // Bulk link reducers
+    bulkLinkStarted: (
+      state,
+      action: PayloadAction<{ totalGroups: number }>,
+    ) => {
+      state.bulkLink = {
+        isRunning: true,
+        totalGroups: action.payload.totalGroups,
+        processedGroups: 0,
+        successfulGroups: [],
+        failedGroups: [],
+        currentGroupId: null,
+        startedAt: Date.now(),
+      };
+    },
+    bulkLinkProgress: (
+      state,
+      action: PayloadAction<{
+        currentGroupId: AccountGroupId;
+        processedGroups: number;
+      }>,
+    ) => {
+      state.bulkLink.currentGroupId = action.payload.currentGroupId;
+      state.bulkLink.processedGroups = action.payload.processedGroups;
+    },
+    bulkLinkGroupSuccess: (
+      state,
+      action: PayloadAction<{ groupId: AccountGroupId }>,
+    ) => {
+      state.bulkLink.successfulGroups.push(action.payload.groupId);
+    },
+    bulkLinkGroupFailed: (
+      state,
+      action: PayloadAction<{ groupId: AccountGroupId; error: string }>,
+    ) => {
+      state.bulkLink.failedGroups.push({
+        id: action.payload.groupId,
+        error: action.payload.error,
+      });
+    },
+    bulkLinkCompleted: (state) => {
+      state.bulkLink.isRunning = false;
+      state.bulkLink.currentGroupId = null;
+      state.bulkLink.processedGroups = state.bulkLink.totalGroups;
+    },
+    bulkLinkCancelled: (state) => {
+      state.bulkLink.isRunning = false;
+      state.bulkLink.currentGroupId = null;
+    },
+    bulkLinkReset: (state) => {
+      state.bulkLink = initialState.bulkLink;
+    },
   },
   extraReducers: (builder) => {
     builder.addCase('persist/REHYDRATE', (state, action: RehydrateAction) => {
@@ -433,6 +528,14 @@ export const {
   setUnlockedRewardLoading,
   setUnlockedRewardError,
   setPointsEvents,
+  // Bulk link actions
+  bulkLinkStarted,
+  bulkLinkProgress,
+  bulkLinkGroupSuccess,
+  bulkLinkGroupFailed,
+  bulkLinkCompleted,
+  bulkLinkCancelled,
+  bulkLinkReset,
 } = rewardsSlice.actions;
 
 export default rewardsSlice.reducer;
