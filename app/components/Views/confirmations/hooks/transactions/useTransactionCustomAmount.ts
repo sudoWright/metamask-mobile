@@ -12,11 +12,12 @@ import { getTokenAddress } from '../../utils/transaction-pay';
 import { useParams } from '../../../../../util/navigation/navUtils';
 import { debounce } from 'lodash';
 import { useSelector } from 'react-redux';
-import { selectMetaMaskPayFlags } from '../../../../../selectors/featureFlagController/confirmations';
-import { getNativeTokenAddress } from '@metamask/assets-controllers';
 import { hasTransactionType } from '../../utils/transaction';
 import { usePredictBalance } from '../../../../UI/Predict/hooks/usePredictBalance';
-import { useTransactionPayRequiredTokens } from '../pay/useTransactionPayData';
+import { useTransactionPayTotals } from '../pay/useTransactionPayData';
+import Engine from '../../../../../core/Engine';
+import { RootState } from '../../../../../reducers';
+import { selectTransactionPayIsMaxAmountByTransactionId } from '../../../../../selectors/transactionPayController';
 
 export const MAX_LENGTH = 28;
 const DEBOUNCE_DELAY = 500;
@@ -25,11 +26,10 @@ export function useTransactionCustomAmount({
   currency,
 }: { currency?: string } = {}) {
   const { amount: defaultAmount } = useParams<{ amount?: string }>();
-  const [amountFiat, setAmountFiat] = useState(defaultAmount ?? '0');
+  const [amountFiatState, setAmountFiatState] = useState(defaultAmount ?? '0');
   const [isInputChanged, setInputChanged] = useState(false);
   const [hasInput, setHasInput] = useState(false);
   const [amountHumanDebounced, setAmountHumanDebounced] = useState('0');
-  const maxPercentage = useMaxPercentage();
 
   const debounceSetAmountDelayed = useMemo(
     () =>
@@ -40,14 +40,39 @@ export function useTransactionCustomAmount({
   );
 
   const transactionMeta = useTransactionMetadataRequest() as TransactionMeta;
-  const { chainId } = transactionMeta;
+  const { chainId, id: transactionId } = transactionMeta;
+
+  const isMaxAmount = useSelector((state: RootState) =>
+    selectTransactionPayIsMaxAmountByTransactionId(state, transactionId),
+  );
 
   const tokenAddress = getTokenAddress(transactionMeta);
   const tokenFiatRate = useTokenFiatRate(tokenAddress, chainId, currency) ?? 1;
   const balanceUsd = useTokenBalance(tokenFiatRate);
+  const totals = useTransactionPayTotals();
 
   const { updateTokenAmount: updateTokenAmountCallback } =
     useUpdateTokenAmount();
+
+  const amountFiat = useMemo(() => {
+    const sourceAmountUsd = totals?.sourceAmount.usd;
+    const providerFeeUsd = totals?.fees.provider.usd;
+
+    if (
+      isMaxAmount &&
+      sourceAmountUsd &&
+      providerFeeUsd &&
+      providerFeeUsd !== '0' &&
+      sourceAmountUsd !== '0'
+    ) {
+      return new BigNumber(sourceAmountUsd)
+        .minus(new BigNumber(providerFeeUsd))
+        .decimalPlaces(2, BigNumber.ROUND_HALF_UP)
+        .toString(10);
+    }
+
+    return amountFiatState;
+  }, [isMaxAmount, amountFiatState, totals]);
 
   const amountHuman = useMemo(
     () =>
@@ -69,19 +94,35 @@ export function useTransactionCustomAmount({
     );
   }, [amountHumanDebounced]);
 
-  const updatePendingAmount = useCallback((value: string) => {
-    let newAmount = value.replace(/^0+/, '') || '0';
+  const setIsMax = useCallback(
+    (value: boolean) => {
+      const { TransactionPayController } = Engine.context;
 
-    if (newAmount.startsWith('.') || newAmount.startsWith(',')) {
-      newAmount = '0' + newAmount;
-    }
+      TransactionPayController.setIsMax(transactionId, value);
+    },
+    [transactionId],
+  );
 
-    if (newAmount.length >= MAX_LENGTH) {
-      return;
-    }
+  const updatePendingAmount = useCallback(
+    (value: string) => {
+      let newAmount = value.replace(/^0+/, '') || '0';
 
-    setAmountFiat(newAmount);
-  }, []);
+      if (newAmount.startsWith('.') || newAmount.startsWith(',')) {
+        newAmount = '0' + newAmount;
+      }
+
+      if (newAmount.length >= MAX_LENGTH) {
+        return;
+      }
+
+      if (isMaxAmount) {
+        setIsMax(false);
+      }
+
+      setAmountFiatState(newAmount);
+    },
+    [isMaxAmount, setIsMax],
+  );
 
   const updatePendingAmountPercentage = useCallback(
     (percentage: number) => {
@@ -89,17 +130,21 @@ export function useTransactionCustomAmount({
         return;
       }
 
-      const finalPercentage = percentage === 100 ? maxPercentage : percentage;
-
-      const newAmount = new BigNumber(finalPercentage)
+      const newAmount = new BigNumber(percentage)
         .dividedBy(100)
         .multipliedBy(balanceUsd)
         .decimalPlaces(2, BigNumber.ROUND_DOWN)
         .toString(10);
 
-      setAmountFiat(newAmount);
+      if (percentage === 100) {
+        setIsMax(true);
+      } else if (isMaxAmount) {
+        setIsMax(false);
+      }
+
+      setAmountFiatState(newAmount);
     },
-    [balanceUsd, maxPercentage],
+    [balanceUsd, isMaxAmount, setIsMax],
   );
 
   const updateTokenAmount = useCallback(() => {
@@ -116,48 +161,6 @@ export function useTransactionCustomAmount({
     updatePendingAmountPercentage,
     updateTokenAmount,
   };
-}
-
-function useMaxPercentage() {
-  const featureFlags = useSelector(selectMetaMaskPayFlags);
-  const { payToken } = useTransactionPayToken();
-  const { chainId } = useTransactionMetadataRequest() ?? { chainId: '0x0' };
-  const requiredTokens = useTransactionPayRequiredTokens();
-
-  return useMemo(() => {
-    // Assumes we're not targetting native tokens.
-    const payTokenIsRequiredToken =
-      payToken?.chainId === chainId &&
-      payToken?.address.toLowerCase() ===
-        requiredTokens[0]?.address?.toLowerCase();
-
-    if (!payToken || payTokenIsRequiredToken) {
-      return 100;
-    }
-
-    const requiredQuoteCount = requiredTokens.filter(
-      (token) =>
-        !token.skipIfBalance ||
-        new BigNumber(token.balanceRaw).lt(token.amountRaw),
-    ).length;
-
-    let bufferPercentage =
-      requiredQuoteCount > 0 ? featureFlags.bufferInitial : 0;
-
-    if (requiredQuoteCount > 1) {
-      bufferPercentage +=
-        featureFlags.bufferSubsequent * (requiredQuoteCount - 1);
-    }
-
-    if (
-      payToken?.address === getNativeTokenAddress(payToken?.chainId ?? '0x0')
-    ) {
-      // Cannot calculate gas cost yet so just add an additional buffer if pay token is native
-      bufferPercentage += featureFlags.bufferInitial;
-    }
-
-    return 100 - bufferPercentage * 100;
-  }, [chainId, featureFlags, payToken, requiredTokens]);
 }
 
 function useTokenBalance(tokenUsdRate: number) {
