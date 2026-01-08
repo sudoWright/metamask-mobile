@@ -18,7 +18,7 @@ import Routes from '../../../../../../constants/navigation/Routes';
 import { selectSelectedInternalAccount } from '../../../../../../selectors/accountsController';
 import { REVEAL_PRIVATE_KEY_SECTION } from '../../SecuritySettings.constants';
 import { useMetrics } from '../../../../../../components/hooks/useMetrics';
-import { SecurityPrivacyViewSelectorsIDs } from '../../../../../../../e2e/selectors/Settings/SecurityAndPrivacy/SecurityPrivacyView.selectors';
+import { SecurityPrivacyViewSelectorsIDs } from '../../SecurityPrivacyView.testIds';
 
 const testIds = {
   section: REVEAL_PRIVATE_KEY_SECTION,
