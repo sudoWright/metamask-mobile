@@ -9407,9 +9407,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/transaction-controller@file:.yalc/@metamask/transaction-controller::locator=metamask%40workspace%3A.":
-  version: 62.7.0
-  resolution: "@metamask/transaction-controller@file:.yalc/@metamask/transaction-controller#.yalc/@metamask/transaction-controller::hash=c4fd4d&locator=metamask%40workspace%3A."
+"@metamask/transaction-controller@npm:@metamask-previews/transaction-controller@62.7.0-preview-9462ebb8":
+  version: 62.7.0-preview-9462ebb8
+  resolution: "@metamask-previews/transaction-controller@npm:62.7.0-preview-9462ebb8"
   dependencies:
     "@ethereumjs/common": "npm:^4.4.0"
     "@ethereumjs/tx": "npm:^5.4.0"
@@ -9441,45 +9441,7 @@ __metadata:
   peerDependencies:
     "@babel/runtime": ^7.0.0
     "@metamask/eth-block-tracker": ">=9"
-  checksum: 10/c932f3797faf32234c6d05a2d8291bb7e8bada1c63a5466075fda0a4b82336b73e3ad567babdd6c5fd6892d7f678136fb0e28312e430b219dad6ed70db040d01
-  languageName: node
-  linkType: hard
-
-"@metamask/transaction-controller@npm:62.7.0, @metamask/transaction-controller@npm:^62.6.0":
-  version: 62.7.0
-  resolution: "@metamask/transaction-controller@npm:62.7.0"
-  dependencies:
-    "@ethereumjs/common": "npm:^4.4.0"
-    "@ethereumjs/tx": "npm:^5.4.0"
-    "@ethereumjs/util": "npm:^9.1.0"
-    "@ethersproject/abi": "npm:^5.7.0"
-    "@ethersproject/contracts": "npm:^5.7.0"
-    "@ethersproject/providers": "npm:^5.7.0"
-    "@ethersproject/wallet": "npm:^5.7.0"
-    "@metamask/accounts-controller": "npm:^35.0.0"
-    "@metamask/approval-controller": "npm:^8.0.0"
-    "@metamask/base-controller": "npm:^9.0.0"
-    "@metamask/controller-utils": "npm:^11.16.0"
-    "@metamask/eth-query": "npm:^4.0.0"
-    "@metamask/gas-fee-controller": "npm:^26.0.0"
-    "@metamask/messenger": "npm:^0.3.0"
-    "@metamask/metamask-eth-abis": "npm:^3.1.1"
-    "@metamask/network-controller": "npm:^27.0.0"
-    "@metamask/nonce-tracker": "npm:^6.0.0"
-    "@metamask/remote-feature-flag-controller": "npm:^3.0.0"
-    "@metamask/rpc-errors": "npm:^7.0.2"
-    "@metamask/utils": "npm:^11.8.1"
-    async-mutex: "npm:^0.5.0"
-    bignumber.js: "npm:^9.1.2"
-    bn.js: "npm:^5.2.1"
-    eth-method-registry: "npm:^4.0.0"
-    fast-json-patch: "npm:^3.1.1"
-    lodash: "npm:^4.17.21"
-    uuid: "npm:^8.3.2"
-  peerDependencies:
-    "@babel/runtime": ^7.0.0
-    "@metamask/eth-block-tracker": ">=9"
-  checksum: 10/f9b34194b4e9bf775f66256da6fe0908854346da348238d122856a3bae3621e6ccafab273ed6c4f2b175848a2d74f0257a9f98a6efc6ff14f19b8d37bc256737
+  checksum: 10/03678686315ddf0ec06a67cc37da6f83b046a4b51f677124554ad0fe92e684fc1c76b6a9968ba55841cdbc6a1c0bcfa7ee5b3f37c97999f4dd3020b9c03ad601
   languageName: node
   linkType: hard
 
@@ -9521,9 +9483,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@metamask/transaction-controller@patch:@metamask/transaction-controller@npm%3A62.7.0#~/.yarn/patches/@metamask-transaction-controller-npm-61.0.0-cccac388c7.patch":
+"@metamask/transaction-controller@npm:^62.6.0, @metamask/transaction-controller@npm:^62.7.0":
   version: 62.7.0
-  resolution: "@metamask/transaction-controller@patch:@metamask/transaction-controller@npm%3A62.7.0#~/.yarn/patches/@metamask-transaction-controller-npm-61.0.0-cccac388c7.patch::version=62.7.0&hash=1a3342"
+  resolution: "@metamask/transaction-controller@npm:62.7.0"
   dependencies:
     "@ethereumjs/common": "npm:^4.4.0"
     "@ethereumjs/tx": "npm:^5.4.0"
@@ -9555,13 +9517,13 @@ __metadata:
   peerDependencies:
     "@babel/runtime": ^7.0.0
     "@metamask/eth-block-tracker": ">=9"
-  checksum: 10/07f3ac5bcb5b47c1b056ba6ad444c5dfd87cfb1246d3aeab02e41635a03f0860c73fa6f4726bf9c561c98d198372ca48e5fb44ead0cfea4f8493952b38a0f863
+  checksum: 10/f9b34194b4e9bf775f66256da6fe0908854346da348238d122856a3bae3621e6ccafab273ed6c4f2b175848a2d74f0257a9f98a6efc6ff14f19b8d37bc256737
   languageName: node
   linkType: hard
 
-"@metamask/transaction-pay-controller@file:.yalc/@metamask/transaction-pay-controller::locator=metamask%40workspace%3A.":
-  version: 10.5.0
-  resolution: "@metamask/transaction-pay-controller@file:.yalc/@metamask/transaction-pay-controller#.yalc/@metamask/transaction-pay-controller::hash=de36cd&locator=metamask%40workspace%3A."
+"@metamask/transaction-pay-controller@npm:@metamask-previews/transaction-pay-controller@10.5.0-preview-9462ebb8":
+  version: 10.5.0-preview-9462ebb8
+  resolution: "@metamask-previews/transaction-pay-controller@npm:10.5.0-preview-9462ebb8"
   dependencies:
     "@ethersproject/abi": "npm:^5.7.0"
     "@ethersproject/contracts": "npm:^5.7.0"
@@ -9581,7 +9543,7 @@ __metadata:
     bn.js: "npm:^5.2.1"
     immer: "npm:^9.0.6"
     lodash: "npm:^4.17.21"
-  checksum: 10/5273c85d7eac96cc12205d3c726bf56326737527c14f1b77f2610acc1022ef11943ad0839e1a69704221eecd6a92a3633435ba17aa3331ed0cafbcc33d4ae70e
+  checksum: 10/9e8c86aaceb547c7ecf7e629ca7ba84f6d4d3b275ee1462127d1290509535d416a2d399c482ea7c0bc60a4af642e745e1baa5def5717d1a027f49c73b90a67df
   languageName: node
   linkType: hard
 
@@ -34239,8 +34201,8 @@ __metadata:
     "@metamask/test-dapp-multichain": "npm:^0.17.1"
     "@metamask/test-dapp-solana": "npm:^0.3.0"
     "@metamask/token-search-discovery-controller": "npm:^4.0.0"
-    "@metamask/transaction-controller": "file:.yalc/@metamask/transaction-controller"
-    "@metamask/transaction-pay-controller": "file:.yalc/@metamask/transaction-pay-controller"
+    "@metamask/transaction-controller": "npm:@metamask-previews/transaction-controller@62.7.0-preview-9462ebb8"
+    "@metamask/transaction-pay-controller": "npm:@metamask-previews/transaction-pay-controller@10.5.0-preview-9462ebb8"
     "@metamask/tron-wallet-snap": "npm:^1.17.0"
     "@metamask/utils": "npm:^11.8.1"
     "@ngraveio/bc-ur": "npm:^1.1.6"
@@ -38217,7 +38179,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"qs@npm:6.14.1":
+"qs@npm:6.13.0":
+  version: 6.13.0
+  resolution: "qs@npm:6.13.0"
+  dependencies:
+    side-channel: "npm:^1.0.6"
+  checksum: 10/f548b376e685553d12e461409f0d6e5c59ec7c7d76f308e2a888fd9db3e0c5e89902bedd0754db3a9038eda5f27da2331a6f019c8517dc5e0a16b3c9a6e9cef8
+  languageName: node
+  linkType: hard
+
+"qs@npm:6.14.1, qs@npm:^6.10.0, qs@npm:^6.12.3, qs@npm:^6.5.2":
   version: 6.14.1
   resolution: "qs@npm:6.14.1"
   dependencies:
