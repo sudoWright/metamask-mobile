@@ -20,7 +20,6 @@ import {
   USDC_ARBITRUM_MAINNET_ADDRESS,
   USDC_SYMBOL,
 } from '../constants/hyperLiquidConfig';
-import { shouldUseGasFeeToken } from '../../../../util/transactions/gas-fee-token';
 import {
   LastTransactionResult,
   TransactionStatus,
@@ -1386,24 +1385,13 @@ export class PerpsController extends BaseController<
       const networkClientId =
         NetworkController.findNetworkClientIdByChainId(assetChainId);
 
-      const gasFeeTokenCandidate =
+      const gasFeeToken =
         transaction.to &&
         assetChainId.toLowerCase() === ARBITRUM_MAINNET_CHAIN_ID_HEX &&
         transaction.to.toLowerCase() ===
           USDC_ARBITRUM_MAINNET_ADDRESS.toLowerCase()
           ? (transaction.to as Hex)
           : undefined;
-
-      const useGasFeeToken = gasFeeTokenCandidate
-        ? await shouldUseGasFeeToken({
-            chainId: assetChainId,
-            from: transaction.from as Hex,
-            transactionParamsList: [transaction],
-            networkClientId,
-          })
-        : false;
-
-      const gasFeeToken = useGasFeeToken ? gasFeeTokenCandidate : undefined;
 
       // addTransaction shows the confirmation screen and returns a promise
       // The promise will resolve when transaction completes or reject if cancelled/failed
@@ -1413,7 +1401,7 @@ export class PerpsController extends BaseController<
           origin: 'metamask',
           type: TransactionType.perpsDeposit,
           skipInitialGasEstimate: true,
-          ...(gasFeeToken ? { gasFeeToken } : {}),
+          gasFeeToken,
         });
 
       // Store the transaction ID and try to get amount from transaction

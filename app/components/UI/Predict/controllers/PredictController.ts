@@ -85,7 +85,6 @@ import {
 } from '../providers/polymarket/constants';
 import { DEFAULT_FEE_COLLECTION_FLAG } from '../constants/flags';
 import { PredictFeeCollection } from '../types/flags';
-import { shouldUseGasFeeToken } from '../../../../util/transactions/gas-fee-token';
 
 /**
  * State shape for PredictController
@@ -465,9 +464,15 @@ export class PredictController extends BaseController<
       }
 
       const allMarkets = await Promise.all(
-        providerIds.map((id: string) =>
-          this.providers.get(id)?.getMarkets(params),
-        ),
+        providerIds.map((id: string) => {
+          const provider = this.providers.get(id);
+
+          if (!provider) {
+            throw new Error('Provider not available');
+          }
+
+          return provider.getMarkets(params);
+        }),
       );
 
       //TODO: We need to sort the markets after merging them
@@ -641,12 +646,18 @@ export class PredictController extends BaseController<
       }
 
       const histories = await Promise.all(
-        providerIds.map((id: string) =>
-          this.providers.get(id)?.getPriceHistory({
+        providerIds.map((id: string) => {
+          const provider = this.providers.get(id);
+
+          if (!provider) {
+            throw new Error('Provider not available');
+          }
+
+          return provider.getPriceHistory({
             ...params,
             providerId: id,
-          }),
-        ),
+          });
+        }),
       );
 
       const priceHistory = histories.flatMap((history) => history ?? []);
@@ -887,9 +898,15 @@ export class PredictController extends BaseController<
       }
 
       const allActivity = await Promise.all(
-        providerIds.map((id: string) =>
-          this.providers.get(id)?.getActivity({ address: selectedAddress }),
-        ),
+        providerIds.map((id: string) => {
+          const provider = this.providers.get(id);
+
+          if (!provider) {
+            throw new Error('Provider not available');
+          }
+
+          return provider.getActivity({ address: selectedAddress });
+        }),
       );
 
       const activity = allActivity
@@ -1395,6 +1412,7 @@ export class PredictController extends BaseController<
         }
       } catch (_e) {
         // If we can't get real share price, continue without it
+        void _e;
       }
 
       // Track Predict Trade Transaction with succeeded status (fire and forget)
@@ -1772,24 +1790,10 @@ export class PredictController extends BaseController<
       });
 
       const polygonChainId = numberToHex(POLYGON_MAINNET_CHAIN_ID);
-      const gasFeeTokenCandidate =
+      const gasFeeToken =
         chainId.toLowerCase() === polygonChainId.toLowerCase()
           ? (MATIC_CONTRACTS.collateral as Hex)
           : undefined;
-
-      const useGasFeeToken = gasFeeTokenCandidate
-        ? await shouldUseGasFeeToken({
-            chainId,
-            from: signer.address as Hex,
-            transactionParamsList: transactions.map((tx) => ({
-              ...tx.params,
-              from: signer.address as Hex,
-            })),
-            networkClientId,
-          })
-        : false;
-
-      const gasFeeToken = useGasFeeToken ? gasFeeTokenCandidate : undefined;
 
       const batchResult = await addTransactionBatch({
         from: signer.address as Hex,
@@ -1800,7 +1804,7 @@ export class PredictController extends BaseController<
         disableUpgrade: true,
         skipInitialGasEstimate: true,
         transactions,
-        ...(gasFeeToken ? { gasFeeToken } : {}),
+        gasFeeToken,
       });
 
       if (!batchResult?.batchId) {
@@ -2017,7 +2021,7 @@ export class PredictController extends BaseController<
           chainId: hexToNumber(chainId),
           status: PredictWithdrawStatus.IDLE,
           providerId: params.providerId,
-          predictAddress: predictAddress as Hex,
+          predictAddress,
           transactionId: '',
           amount: 0,
         };

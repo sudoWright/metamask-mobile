@@ -2347,6 +2347,7 @@ describe('PerpsController', () => {
         origin: 'metamask',
         type: 'perpsDeposit',
         skipInitialGasEstimate: true,
+        gasFeeToken: undefined,
       });
     });
 

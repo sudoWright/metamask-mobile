@@ -484,6 +484,20 @@ describe('PredictController', () => {
       });
     });
 
+    it('throws error when provider entry is undefined', async () => {
+      await withController(async ({ controller }) => {
+        (controller as any).providers.set('broken', undefined as any);
+
+        await expect(
+          controller.getMarkets({
+            providerId: 'broken',
+          }),
+        ).rejects.toThrow('Provider not available');
+
+        expect(controller.state.lastError).toBe('Provider not available');
+      });
+    });
+
     it('handle errors when getting markets', async () => {
       await withController(async ({ controller }) => {
         const errorMessage = 'Network error';
@@ -661,6 +675,22 @@ describe('PredictController', () => {
           marketId: 'market-1',
           providerId: 'polymarket',
         });
+      });
+    });
+
+    it('throws error when provider entry is undefined', async () => {
+      await withController(async ({ controller }) => {
+        (controller as any).providers.set('broken', undefined as any);
+
+        await expect(
+          controller.getPriceHistory({
+            marketId: 'market-1',
+            providerId: 'broken',
+          }),
+        ).rejects.toThrow('Provider not available');
+
+        expect(controller.state.lastError).toBe('Provider not available');
+        expect(controller.state.lastUpdateTimestamp).toBeGreaterThan(0);
       });
     });
 
@@ -2508,6 +2538,20 @@ describe('PredictController', () => {
       });
     });
 
+    it('throws error when provider entry is undefined', async () => {
+      await withController(async ({ controller }) => {
+        (controller as any).providers.set('broken', undefined as any);
+
+        await expect(
+          controller.getActivity({
+            providerId: 'broken',
+          }),
+        ).rejects.toThrow('Provider not available');
+
+        expect(controller.state.lastError).toBe('Provider not available');
+      });
+    });
+
     it('filters out undefined activity entries', async () => {
       await withController(async ({ controller }) => {
         mockPolymarketProvider.getActivity.mockResolvedValue([
@@ -2615,7 +2659,7 @@ describe('PredictController', () => {
 
       Engine.context.TransactionController.estimateGas = jest
         .fn()
-        .mockResolvedValue('0x5208');
+        .mockResolvedValue({ gas: '0x5208' });
       Engine.context.TransactionController.estimateGasFee = jest
         .fn()
         .mockResolvedValue({
